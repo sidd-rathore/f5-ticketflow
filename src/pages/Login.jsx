@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { auth } from '../config/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { Activity } from 'lucide-react';
+
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -53,6 +54,12 @@ export default function Login() {
             <button type="submit" disabled={loading} className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none disabled:bg-indigo-400">
               {loading ? 'Signing in...' : 'Sign in'}
             </button>
+            <div className="mt-6 text-center text-sm text-slate-600">
+          Don't have an account?{' '}
+          <Link to="/register" className="text-indigo-600 hover:underline font-semibold">
+            Create one
+          </Link>
+        </div>
           </form>
         </div>
       </div>

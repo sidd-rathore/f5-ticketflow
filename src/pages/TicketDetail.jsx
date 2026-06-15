@@ -98,6 +98,28 @@ export default function TicketDetail() {
     }
   };
 
+
+  const handleUpdateSeverity = async (newSeverity) => {
+    try {
+      const ticketRef = doc(db, 'tickets', ticket.id);
+      
+      const newLog = { 
+        id: Date.now(), 
+        text: `Severity overridden to ${newSeverity} by ${currentUser.name || currentUser.email}`, 
+        timestamp: new Date().toISOString() 
+      };
+
+      await updateDoc(ticketRef, {
+        severity: newSeverity,
+        logs: [...ticket.logs, newLog]
+      });
+
+      addNotification(`Severity changed to ${newSeverity}`);
+    } catch (error) {
+      console.error("Error updating severity:", error);
+      alert("Failed to update severity.");
+    }
+  };
   
   const handleAssignTicket = async (engineerUid) => {
     try {
@@ -176,7 +198,24 @@ export default function TicketDetail() {
                   <h1 className="text-2xl font-bold text-slate-800">{ticket.title}</h1>
                   <p className="text-slate-500 mt-1 text-sm">Opened {new Date(ticket.created_at).toLocaleString()}</p>
                 </div>
-                <span className={getSeverityBadge(ticket.severity)}>{ticket.severity}</span>
+                <div>
+                  <p className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">Severity</p>
+                  
+                  {['Senior', 'Admin', 'admin'].includes(currentUser?.role) ? (
+                    <select 
+                      value={ticket.severity} 
+                      onChange={(e) => handleUpdateSeverity(e.target.value)}
+                      className="block w-full text-sm border-slate-300 rounded-md focus:ring-indigo-500 border p-1.5 font-medium"
+                    >
+                      <option value="Low">Low</option>
+                      <option value="Medium">Medium</option>
+                      <option value="High">High</option>
+                      <option value="Critical">Critical</option>
+                    </select>
+                  ) : (
+                    <span className={getSeverityBadge(ticket.severity)}>{ticket.severity}</span>
+                  )}
+                </div>
               </div>
               
               <div className="bg-slate-50 p-4 rounded-lg border border-slate-100 text-slate-700 text-sm whitespace-pre-wrap mb-6">
